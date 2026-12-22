@@ -1,0 +1,66 @@
+# ============================================================
+# 抖音评论区自动回复 — 开源仓库 .gitignore
+# 原则：登录态 / 粉丝数据 / 产物 / 个人痕迹一律不入库
+# ============================================================
+
+# ---------- 登录态与浏览器 profile（最高敏感）----------
+.playwright/
+.probe-profile-*/
+**/.playwright/
+**/.probe-profile-*/
+
+# ---------- 数据库（含粉丝评论、回复记录）----------
+data/
+**/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ---------- 运行产物（含评论截图/画像）----------
+comments-output/
+**/comments-output/
+产物/
+证据/
+物料/
+**/物料/
+
+# ---------- 项目内部记忆与元数据 ----------
+.workbuddy/
+**/.workbuddy/
+.git_archived_*/
+douyin-comment-reply/git-metadata-archived-20261222/**
+
+# ---------- 依赖 ----------
+node_modules/
+**/node_modules/
+
+# ---------- 探针/诊断截图与图片 ----------
+probe-*.png
+probe-*.jpg
+*.dmp
+
+# ---------- 开发诊断脚本（硬编码本机路径）----------
+check_*.py
+diag*.py
+restart_prep.py
+verify_latest.py
+wait_check.py
+open_panel2.py
+check-status.mjs
+check-task2.mjs
+inspect.mjs
+render-poster.mjs
+restart.mjs
+start-task.mjs
+
+# ---------- 废弃部署快照 / 打包产物 ----------
+deploy/
+*.zip
+
+# ---------- 系统杂项 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
