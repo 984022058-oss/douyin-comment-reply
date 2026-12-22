@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音评论自动回复 · 管理面板</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🎯</span>
+    <div>
+      <h1>抖音评论自动回复</h1>
+      <p class="subtitle">Douyin Comment Auto-Reply Console</p>
+    </div>
+  </div>
+  <div class="server-status" id="serverStatus">
+    <span class="dot"></span>
+    <span id="serverStatusText">连接中…</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 状态卡片 -->
+  <section class="cards">
+    <div class="card stat" style="flex:1.5">
+      <div class="stat-icon">🔑</div>
+      <div style="min-width:0;flex:1">
+        <div class="stat-label">当前登录账号 <button id="btnRefreshAccount" type="button" title="重新读取当前登录的账号" style="border:0;background:transparent;cursor:pointer;font-size:13px;padding:0 4px">🔄</button></div>
+        <div class="stat-value" id="statLogin">—</div>
+        <div id="accountMeta" style="font-size:11px;color:#7b8794;margin-top:3px;line-height:1.4">读取中…</div>
+      </div>
+    </div>
+    <div class="card stat">
+      <div class="stat-icon">💬</div>
+      <div>
+        <div class="stat-label">评论总数</div>
+        <div class="stat-value" id="statTotal">—</div>
+      </div>
+    </div>
+    <div class="card stat">
+      <div class="stat-icon">📝</div>
+      <div>
+        <div class="stat-label">待回复</div>
+        <div class="stat-value" id="statUnreplied">—</div>
+      </div>
+    </div>
+    <div class="card stat">
+      <div class="stat-icon">✅</div>
+      <div>
+        <div class="stat-label">已回复</div>
+        <div class="stat-value" id="statReplied">—</div>
+      </div>
+    </div>
+  </section>
+
+  <div style="margin:-6px 0 16px;font-size:12px;color:#8a6d3b;background:#fff8e6;border:1px solid #f5e2b8;border-radius:6px;padding:8px 12px">
+    ℹ️ 下方「评论总数 / 待回复 / 已回复」来自本地去重库，<b>未按账号隔离</b>；切换账号后这些数字不会自动归零。上方账号信息始终是当前 profile 真实登录的号。
+  </div>
+
+  <!-- 全账号轮询自动回复 -->
+  <section class="panel">
+    <div class="panel-header">
+      <span class="step-badge">1</span>
+      <h2>全账号轮询自动回复</h2>
+      <span class="hint">自动识别账号下全部视频，逐作品回复所有未回复评论，可定时轮询</span>
+      <div class="panel-actions">
+        <button class="btn danger" id="btnAutoStop" disabled>⏹ 停止轮询</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="form-row">
+        <div class="field grow">
+          <label for="autoReplyText">统一回复文案</label>
+          <input type="text" id="autoReplyText" value="来了~可以看看我的主页简介来领取">
+        </div>
+        <div class="field">
+          <label for="autoInterval">轮询间隔（分钟）<span class="thin">0=只跑一轮</span></label>
+          <input type="number" id="autoInterval" value="10" min="0" max="1440">
+        </div>
+        <div class="field">
+          <label for="autoLimit">每作品评论上限</label>
+          <input type="number" id="autoLimit" value="500" min="1" max="5000">
+        </div>
+        <div class="field">
+          <label for="autoTopN">轮询作品范围<span class="thin">按发布倒序</span></label>
+          <select id="autoTopN">
+            <option value="1">仅最新 1 个</option>
+            <option value="5" selected>最新 5 个</option>
+            <option value="10">最新 10 个</option>
+            <option value="0">全部作品</option>
+          </select>
+        </div>
+        <div class="field check">
+          <label class="checkbox" title="推荐不勾选：有头模式会自动最小化启动，不抢焦点，且更不容易被风控拦截">
+            <input type="checkbox" id="autoHeadless">
+            <span>无头模式（不弹窗）</span>
+          </label>
+        </div>
+        <div class="field check">
+          <label class="checkbox">
+            <input type="checkbox" id="autoDryRun">
+            <span>试运行（不真正发送）</span>
+          </label>
+        </div>
+        <button class="btn primary" id="btnAutoReply">🚀 全账号自动回复</button>
+      </div>
+      <div class="notice" id="autoNotice">
+        💡 流程：按所选范围识别作品 → 逐个导出未回复评论 → 统一回复文案 → 自动回复。已回复过的评论会被跳过（SQLite 去重）。默认「有头模式」但浏览器窗口最小化启动、不抢焦点；无头模式易被抖音风控拦截，仅在排查问题时勾选。
+      </div>
+      <div class="auto-summary" id="autoSummary" hidden></div>
+    </div>
+  </section>
+
+  <!-- 最近回复记录 -->
+  <section class="panel">
+    <div class="panel-header">
+      <span class="step-badge">📊</span>
+      <h2>最近回复记录</h2>
+      <span class="hint" id="recentHint">近 20 条视频数据</span>
+      <div class="panel-actions">
+        <button class="btn ghost" id="btnRefreshRecent" title="重新抓取内容管理页数据">🔄 刷新数据</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="notice" id="recentNotice" hidden></div>
+      <div class="table-wrap">
+        <table id="recentTable">
+          <thead>
+            <tr>
+              <th class="col-idx">#</th>
+              <th>视频标题</th>
+              <th class="col-date">发布时间</th>
+              <th class="col-num">💬 评论</th>
+              <th class="col-num">▶️ 播放</th>
+              <th class="col-num">👍 点赞</th>
+            </tr>
+          </thead>
+          <tbody id="recentBody">
+            <tr><td colspan="6" class="empty">暂无数据，点击「🔄 刷新数据」抓取</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 任务日志 -->
+  <section class="panel">
+    <div class="panel-header">
+      <span class="step-badge">📋</span>
+      <h2>任务日志</h2>
+      <span class="hint" id="taskState">无进行中的任务</span>
+      <div class="panel-actions">
+        <button class="btn ghost" id="btnRefreshTasks">🔄 刷新</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="task-list" id="taskList">
+        <div class="empty">暂无任务记录</div>
+      </div>
+      <div class="log-box" id="logBox">
+        <div class="empty">选择上方任务查看日志</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>基于 <a href="https://github.com/yongze233-ctrl/douyin-comment-reply" target="_blank">douyin-comment-reply</a> · Playwright 驱动 · 请遵守平台规则，控制使用频率</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

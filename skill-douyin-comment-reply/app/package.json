@@ -1,0 +1,26 @@
+{
+  "name": "douyin-comment-reply",
+  "version": "1.0.0",
+  "description": "抖音评论自动回复工具，支持单条回复和批量回复",
+  "type": "module",
+  "main": "src/manual-reply.mjs",
+  "scripts": {
+    "reply": "node src/manual-reply.mjs",
+    "export": "node src/export-douyin-comments.mjs",
+    "start": "node src/manual-reply.mjs"
+  },
+  "keywords": [
+    "douyin",
+    "comment",
+    "reply",
+    "playwright",
+    "automation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^12.8.0",
+    "express": "^5.2.1",
+    "playwright": "^1.52.0"
+  }
+}

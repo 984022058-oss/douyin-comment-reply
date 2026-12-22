@@ -1,0 +1,51 @@
+{
+  "skill": {
+    "slug": "douyin-comment-auto-reply",
+    "name": "抖音评论区自动回复（引流版）",
+    "displayName": "抖音评论区自动回复 · 私域引流自动化",
+    "version": "1.0.0",
+    "author": "螃蟹AI·超级个体",
+    "license": "MIT",
+    "category": "社媒运营 / 浏览器自动化",
+    "tags": [
+      "抖音",
+      "评论自动回复",
+      "私域引流",
+      "Playwright",
+      "浏览器自动化"
+    ],
+    "triggerKeywords": [
+      "抖音评论自动回复",
+      "评论区批量回复",
+      "douyin 自动回复",
+      "评论区引流",
+      "私域群聊引流",
+      "自动回复粉丝评论",
+      "创作者中心自动回复",
+      "批量回复抖音评论"
+    ],
+    "description": "抖音创作者中心评论区自动回复与私域引流工具：全账号轮询、Web 面板管理、按用户去重防骚扰、断点续回。基于 Playwright + SQLite。",
+    "longDescriptionRef": "售卖简介.md",
+    "entry": "app/server.mjs",
+    "cover": "assets/preview.png",
+    "sourceLocator": "skill-douyin-comment-reply@1.0.0",
+    "requirements": {
+      "os": "Windows 10 / 11",
+      "node": ">=18",
+      "network": "首次需联网下载 Chromium 内核",
+      "dependencies": ["better-sqlite3", "express", "playwright"]
+    }
+  },
+  "paySkill": {
+    "enabled": true,
+    "billingMode": "perpetual",
+    "recommendPriceCNY": 29.9,
+    "priceNote": "一次性买断交付完整源码 + 部署教程 + 使用物料；上架 SkillHub / SkillPay 时价格可自定义。",
+    "deliverables": [
+      "app/ 完整可运行工程",
+      "install.bat / 启动面板.bat 一键脚本",
+      "部署说明.md 详细教程",
+      "assets/preview.png 一图流使用说明"
+    ]
+  }
+}
